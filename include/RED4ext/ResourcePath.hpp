@@ -38,7 +38,13 @@ struct ResourcePath
 
     constexpr ResourcePath& operator=(const char* aRhs) noexcept
     {
-        hash = HashSanitized(aRhs);
+        *this = ResourcePath(aRhs);
+        return *this;
+    }
+
+    constexpr ResourcePath& operator=(const ResourcePath& aRhs) noexcept
+    {
+        hash = aRhs.hash;
         return *this;
     }
 

@@ -42,7 +42,6 @@ struct DynArray
     DynArray(const DynArray& aOther)
         : DynArray(aOther.GetAllocator())
     {
-        Reserve(aOther.size);
         CopyFrom(aOther);
     }
 
@@ -68,7 +67,6 @@ struct DynArray
         if (this != std::addressof(aOther))
         {
             Clear();
-            Reserve(aOther.size);
             CopyFrom(aOther);
         }
 
@@ -312,7 +310,12 @@ private:
     uint32_t CalculateGrowth(uint32_t aNewSize)
     {
         uint32_t geometric = capacity + (capacity / 2);
-        return (std::max)(aNewSize, geometric);
+        if (geometric < aNewSize)
+        {
+            return aNewSize;
+        }
+
+        return geometric;
     }
 
     void CopyFrom(const DynArray& aOther)

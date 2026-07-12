@@ -25,6 +25,16 @@ struct Vector3
     float X; // 00
     float Y; // 04
     float Z; // 08
+
+    float SquaredMagnitude() const
+    {
+        return X*X + Y*Y + Z*Z;
+    }
+
+    float Magnitude() const
+    {
+        return sqrtf(SquaredMagnitude());
+    }
 };
 RED4EXT_ASSERT_SIZE(Vector3, 0xC);
 } // namespace RED4ext

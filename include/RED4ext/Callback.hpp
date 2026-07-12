@@ -16,7 +16,7 @@ template<typename R, typename... Args>
 struct CallbackHandler
 {
     template<typename T>
-    using InvokeFunc = R (*)(const T* aTarget, Args&&... aArgs);
+    using InvokeFunc = R (*)(T* aTarget, Args&&... aArgs);
 
     template<typename T>
     using CopyFunc = void (*)(T* aDst, T* aSrc);
@@ -66,12 +66,6 @@ public:
     using HandlerPtr = CallbackHandler<R, Args...>*;
 
     static_assert(InlineSize >= sizeof(void*), "Buffer size can't be less than pointer size");
-
-    Callback()
-        : buffer()
-        , handler(nullptr)
-    {
-    }
 
     Callback(R (*aFunc)(Args...)) noexcept
     {
@@ -147,9 +141,9 @@ public:
         ResetHandler();
     }
 
-    auto operator()(Args&&... aArgs) const
+    R operator()(Args&&... aArgs) const
     {
-        return InvokeTarget(std::forward<Args>(aArgs)...);
+        return InvokeTarget(buffer, std::forward<Args>(aArgs)...);
     }
 
     uint8_t buffer[InlineSize];
@@ -182,7 +176,7 @@ private:
         handler = nullptr;
     }
 
-    inline auto InvokeTarget(Args&&... aArgs) const
+    R InvokeTarget(Args&&... aArgs) const
     {
         return handler->invoke(buffer, std::forward<Args>(aArgs)...);
     }
@@ -225,14 +219,6 @@ public:
     using AllocatorType = Memory::DefaultAllocator;
 
     static_assert(InlineSize >= sizeof(void*), "Buffer size can't be less than pointer size");
-
-    FlexCallback()
-        : buffer()
-        , handler(nullptr)
-        , allocator(0)
-        , extendedSize(0)
-    {
-    }
 
     FlexCallback(R (*aFunc)(Args...))
         : allocator(0)
@@ -318,7 +304,7 @@ public:
         ResetHandler();
     }
 
-    auto operator()(Args&&... aArgs) const
+    R operator()(Args&&... aArgs) const
     {
         return InvokeTarget(std::forward<Args>(aArgs)...);
     }
@@ -411,14 +397,14 @@ protected:
         return InlineSize;
     }
 
-    [[nodiscard]] void* GetBuffer() const noexcept
+    [[nodiscard]] void* GetBuffer() noexcept
     {
         if (IsExtendedMode())
         {
-            return *reinterpret_cast<void**>(const_cast<uint8_t*>(buffer));
+            return *reinterpret_cast<void**>(buffer);
         }
 
-        return const_cast<uint8_t*>(buffer);
+        return buffer;
     }
 
     void ResetBuffer()
@@ -430,7 +416,7 @@ protected:
         }
     }
 
-    inline auto InvokeTarget(Args&&... aArgs) const
+    inline R InvokeTarget(Args&&... aArgs) const
     {
         return handler->invoke(GetBuffer(), std::forward<Args>(aArgs)...);
     }

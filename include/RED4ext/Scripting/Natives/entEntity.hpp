@@ -8,6 +8,7 @@
 #include <RED4ext/Scripting/Natives/Generated/ent/IComponent.hpp>
 #include <RED4ext/Scripting/Natives/Generated/red/TagList.hpp>
 #include <RED4ext/Scripting/Natives/ScriptGameInstance.hpp>
+#include <RED4ext/Scripting/Natives/entComponentsStorage.hpp>
 
 namespace RED4ext
 {
@@ -44,8 +45,12 @@ struct Entity : IScriptable
     uint64_t unk58;                            // 58
     ResourcePath templatePath;                 // 60
     uint64_t unk68;                            // 68
-    uint8_t componentsStorage[0x30];           // 70 - ComponentsStorage but without Handle?
-    DynArray<Handle<IComponent>> components;   // A0 - Part of ComponentsStorage
+    // Typed ent::ComponentsStorage (from the fork's entComponentsStorage.hpp) grafted
+    // onto upstream 2.31's layout: the struct is 0x40 (70..B0) with its .components
+    // DynArray at +0x30 => entity+0xA0, byte-identical to upstream's raw
+    // componentsStorage[0x30]@70 + separate components@A0. Client (Game/Entity.h)
+    // relies on componentsStorage.components.
+    ComponentsStorage componentsStorage;       // 70 - .components lives at +0x30 (entity 0xA0)
     IPlacedComponent* transformComponent;      // B0
     world::RuntimeScene* runtimeScene;         // B8
     ScriptGameInstance* gameInstance;          // C0
