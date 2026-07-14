@@ -22,6 +22,7 @@ struct Puppet : game::PuppetBase
     uint8_t unk428[0x5F8 - 0x430]; // 430
 };
 RED4EXT_ASSERT_SIZE(Puppet, 0x5F8);
+RED4EXT_ASSERT_OFFSET(Puppet, moveComponent, 0x420);
 } // namespace game
 using gamePuppet = game::Puppet;
 } // namespace RED4ext
